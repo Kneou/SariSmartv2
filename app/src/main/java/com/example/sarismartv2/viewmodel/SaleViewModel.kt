@@ -1,4 +1,27 @@
 package com.example.sarismartv2.viewmodel
 
-class SaleViewModel {
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
+import com.example.sarismartv2.data.local.AppDatabase
+import com.example.sarismartv2.data.local.entity.Sale
+import com.example.sarismartv2.data.repository.SaleRepository
+import kotlinx.coroutines.launch
+
+class SaleViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository: SaleRepository
+    val allSales: LiveData<List<Sale>>
+
+    init {
+        val saleDao = AppDatabase.getDatabase(application).saleDao()
+        repository = SaleRepository(saleDao)
+        allSales = repository.allSales.asLiveData()
+    }
+
+    fun insert(sale: Sale) = viewModelScope.launch {
+        repository.insert(sale)
+    }
 }

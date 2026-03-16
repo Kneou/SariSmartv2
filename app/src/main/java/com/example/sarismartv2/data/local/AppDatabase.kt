@@ -13,8 +13,7 @@ import com.example.sarismartv2.data.local.entity.Utang
 
 @Database(
     entities = [Product::class, Sale::class, Utang::class],
-    version = 2,
-    exportSchema = false
+    version = 3
 )
 abstract class AppDatabase : RoomDatabase() {
 
@@ -23,20 +22,25 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun utangDao(): UtangDao
 
     companion object {
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
         fun getDatabase(context: Context): AppDatabase {
+
             return INSTANCE ?: synchronized(this) {
+
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "sari_smart_database"
-                ).build()
+                    "sarismart_database"
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
+
                 INSTANCE = instance
                 instance
             }
         }
     }
 }
-

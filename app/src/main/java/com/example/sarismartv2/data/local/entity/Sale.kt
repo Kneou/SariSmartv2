@@ -9,7 +9,9 @@ data class Sale(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    val productId: Long,  // connects to Product
+    val productId: Long,
+
+    val productName: String,
 
     val quantity: Int,
 
@@ -18,6 +20,7 @@ data class Sale(
     val timestamp: Long = System.currentTimeMillis()
 ) {
     init {
+        require(productName.isNotBlank()) { "Product name cannot be empty" }
         require(quantity > 0) { "Quantity must be greater than 0" }
         require(totalPriceCents >= 0) { "Total price cannot be negative" }
     }

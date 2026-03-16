@@ -13,9 +13,10 @@ interface UtangDao {
     @Update
     suspend fun update(utang: Utang)
 
-    @Query("SELECT * FROM `com/example/sarismartv2/ui/Utang`tang WHERE isPaid = 0")
+    @Query("SELECT * FROM utang WHERE isPaid = 0")
     fun getUnpaidUtang(): Flow<List<Utang>>
 
-    @Query("SELECT SUM(amountCents) FROM `com/example/sarismartv2/ui/Utang`tang WHERE isPaid = 0")
+    @Query("SELECT SUM(totalPriceCents) FROM utang WHERE isPaid = 0")
     fun getTotalUnpaid(): Flow<Long?>
+
 }

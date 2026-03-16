@@ -1,4 +1,33 @@
 package com.example.sarismartv2.viewmodel
 
-class UtangViewModel {
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
+import com.example.sarismartv2.data.local.AppDatabase
+import com.example.sarismartv2.data.local.entity.Utang
+import com.example.sarismartv2.data.repository.UtangRepository
+import kotlinx.coroutines.launch
+
+class UtangViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository: UtangRepository
+    val unpaidUtang: LiveData<List<Utang>>
+    val totalUnpaid: LiveData<Long?>
+
+    init {
+        val utangDao = AppDatabase.getDatabase(application).utangDao()
+        repository = UtangRepository(utangDao)
+        unpaidUtang = repository.unpaidUtang.asLiveData()
+        totalUnpaid = repository.totalUnpaid.asLiveData()
+    }
+
+    fun insert(utang: Utang) = viewModelScope.launch {
+        repository.insert(utang)
+    }
+
+    fun update(utang: Utang) = viewModelScope.launch {
+        repository.update(utang)
+    }
 }

@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ProductDao {
+    @Query("UPDATE products SET stock = :newStock WHERE id = :productId")
+    suspend fun updateStock(productId: Long, newStock: Int)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(product: Product)

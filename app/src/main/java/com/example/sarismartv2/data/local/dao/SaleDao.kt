@@ -15,4 +15,6 @@ interface SaleDao {
 
     @Query("SELECT SUM(totalPriceCents) FROM sales")
     fun getTotalSales(): Flow<Long?>
+
+
 }

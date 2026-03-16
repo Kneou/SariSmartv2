@@ -17,6 +17,9 @@
         <action
             android:id="@+id/action_homeFragment_to_imbentaryoFragment"
             app:destination="@id/imbentaryoFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_salesHistoryFragment"
+            app:destination="@id/salesHistoryFragment" />
     </fragment>
 
     <fragment
@@ -33,5 +36,10 @@
         android:id="@+id/imbentaryoFragment"
         android:name="com.example.sarismartv2.ui.imbentaryo.ImbentaryoFragment"
         android:label="Imbentaryo" />
+
+    <fragment
+        android:id="@+id/salesHistoryFragment"
+        android:name="com.example.sarismartv2.ui.saleshistory.SalesHistoryFragment"
+        android:label="Sales History" />
 
 </navigation>
