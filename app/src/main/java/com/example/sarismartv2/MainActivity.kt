@@ -2,9 +2,7 @@ package com.example.sarismartv2
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.example.sarismartv2.databinding.ActivityMainBinding
 
@@ -23,6 +21,7 @@ class MainActivity : AppCompatActivity() {
 
         val navController = navHostFragment.navController
 
+        // Connect bottom navigation with nav controller
         binding.bottomNav.setupWithNavController(navController)
     }
 }

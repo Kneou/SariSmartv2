@@ -7,6 +7,7 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.sarismartv2.data.local.AppDatabase
 import com.example.sarismartv2.data.local.entity.Product
+import com.example.sarismartv2.data.remote.RetrofitInstance
 import com.example.sarismartv2.data.repository.ProductRepository
 import kotlinx.coroutines.launch
 
@@ -18,7 +19,8 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         val productDao = AppDatabase.getDatabase(application).productDao()
-        repository = ProductRepository(productDao)
+        val apiService = RetrofitInstance.api
+        repository = ProductRepository(productDao, apiService)
         allProducts = repository.allProducts.asLiveData()
     }
 
@@ -36,5 +38,9 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateStock(productId: Long, newStock: Int) = viewModelScope.launch {
         repository.updateStock(productId, newStock)
+    }
+
+    fun refreshProducts() = viewModelScope.launch {
+        repository.refreshProducts()
     }
 }

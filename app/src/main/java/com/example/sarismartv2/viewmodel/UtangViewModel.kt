@@ -7,6 +7,7 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.sarismartv2.data.local.AppDatabase
 import com.example.sarismartv2.data.local.entity.Utang
+import com.example.sarismartv2.data.remote.RetrofitInstance
 import com.example.sarismartv2.data.repository.UtangRepository
 import kotlinx.coroutines.launch
 
@@ -18,7 +19,8 @@ class UtangViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         val utangDao = AppDatabase.getDatabase(application).utangDao()
-        repository = UtangRepository(utangDao)
+        val apiService = RetrofitInstance.api
+        repository = UtangRepository(utangDao, apiService)
         unpaidUtang = repository.unpaidUtang.asLiveData()
         totalUnpaid = repository.totalUnpaid.asLiveData()
     }
@@ -29,5 +31,13 @@ class UtangViewModel(application: Application) : AndroidViewModel(application) {
 
     fun update(utang: Utang) = viewModelScope.launch {
         repository.update(utang)
+    }
+
+    fun delete(utang: Utang) = viewModelScope.launch {
+        repository.delete(utang)
+    }
+
+    fun refreshUtangs() = viewModelScope.launch {
+        repository.refreshUtangs()
     }
 }

@@ -13,6 +13,9 @@ interface UtangDao {
     @Update
     suspend fun update(utang: Utang)
 
+    @Delete
+    suspend fun delete(utang: Utang)
+
     @Query("SELECT * FROM utang WHERE isPaid = 0")
     fun getUnpaidUtang(): Flow<List<Utang>>
 

@@ -18,6 +18,6 @@
         android:title="Imbentaryo" />
     <item
         android:id="@+id/salesHistoryFragment"
-        android:icon="@android:drawable/ic_menu_manage"
+        android:icon="@android:drawable/ic_menu_save"
         android:title="Sales History"/>
 </menu>

@@ -10,7 +10,7 @@ interface ProductDao {
     suspend fun updateStock(productId: Long, newStock: Int)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(product: Product)
+    suspend fun insert(product: Product): Long
 
     @Update
     suspend fun update(product: Product)

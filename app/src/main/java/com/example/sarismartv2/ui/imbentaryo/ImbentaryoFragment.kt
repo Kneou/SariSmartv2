@@ -11,8 +11,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.example.sarismartv2.data.local.entity.Product
+import com.example.sarismartv2.data.remote.RetrofitInstance
 import com.example.sarismartv2.databinding.FragmentImbentaryoBinding
 import com.example.sarismartv2.viewmodel.ProductViewModel
+import com.google.firebase.database.FirebaseDatabase
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class ImbentaryoFragment : Fragment() {
 
@@ -50,12 +55,18 @@ class ImbentaryoFragment : Fragment() {
         // Add product
         binding.btnAddProduct.setOnClickListener {
 
-            val name = binding.etProductName.text.toString().trim()
-            val price = binding.etPrice.text.toString().toLongOrNull() ?: 0
-            val stock = binding.etStock.text.toString().toIntOrNull() ?: 0
+            val name = binding.etProductName.text.toString()
 
             if (name.isEmpty()) {
                 Toast.makeText(requireContext(), "Enter product name", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val price = binding.etPrice.text.toString().toLongOrNull() ?: 0
+            val stock = binding.etStock.text.toString().toIntOrNull() ?: 0
+
+            if (price <= 0) {
+                Toast.makeText(requireContext(), "Enter a valid price", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -65,9 +76,19 @@ class ImbentaryoFragment : Fragment() {
                 stock = stock
             )
 
+            // ✅ ROOM SAVE
             productViewModel.insert(product)
 
-            Toast.makeText(requireContext(), "Product Saved!", Toast.LENGTH_SHORT).show()
+            // ✅ FIREBASE SAVE
+            val database = FirebaseDatabase.getInstance()
+            val ref = database.getReference("products")
+
+            ref.push().setValue(product)
+
+            Toast.makeText(requireContext(), "Saved locally + Firebase!", Toast.LENGTH_SHORT).show()
+
+            // ✅ MYSQL API SAVE
+            sendToApi(name, price, stock)
 
             binding.etProductName.text.clear()
             binding.etPrice.text.clear()
@@ -97,6 +118,42 @@ class ImbentaryoFragment : Fragment() {
         }
 
         ItemTouchHelper(swipeToDelete).attachToRecyclerView(binding.recyclerProducts)
+    }
+
+    private fun sendToApi(name: String, price: Long, stock: Int) {
+        RetrofitInstance.api.insertProduct(name, price, stock).enqueue(object : Callback<String> {
+            override fun onResponse(call: Call<String>, response: Response<String>) {
+                if (response.isSuccessful) {
+                    Toast.makeText(requireContext(), "MySQL Success: ${response.body()}", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(requireContext(), "MySQL Error: ${response.code()}", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onFailure(call: Call<String>, t: Throwable) {
+                Toast.makeText(requireContext(), "MySQL Failure: ${t.message}", Toast.LENGTH_SHORT).show()
+            }
+
+        })
+    }
+
+    private fun fetchProductsFromApi() {
+
+        RetrofitInstance.api.getProducts().enqueue(object : Callback<List<Product>> {
+
+            override fun onResponse(
+                call: Call<List<Product>>,
+                response: Response<List<Product>>
+            ) {
+                response.body()?.let {
+                    adapter.setProducts(it)
+                }
+            }
+
+            override fun onFailure(call: Call<List<Product>>, t: Throwable) {
+                println("FETCH ERROR: ${t.message}")
+            }
+        })
     }
 
     override fun onDestroyView() {
